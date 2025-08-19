@@ -1,0 +1,223 @@
+﻿@model List<Reports.Domain.CRM.Dtos.EducationDto>
+@{
+    var title = ViewBag.ReportTitle ?? "Reporte de Inscripciones";
+    var recordOrigin = ViewBag.RecordOriginName ?? "Origen desconocido";
+    var totalEnrollments = ViewBag.TotalEnrollments ?? "0";
+    var yearRange = ViewBag.YearRange ?? "";
+    var logo = ViewBag.LogoBase64 ?? "";
+    var index = 1;
+    var totalGeneral = Model.Sum(e => e.TotalEnrollments);
+    var years = Model.SelectMany(e => e.YearlyEnrollments.Select(y => y.Year)).Distinct().OrderBy(y => y).ToList();
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>@title</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            font-size: 12px;
+        }
+
+        .report-container {
+            max-width: 100%;
+            margin: 0 auto;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            background-color: white;
+        }
+
+        .report-header {
+            border-bottom: 2px solid #003366;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-container {
+            margin-right: 20px;
+        }
+
+        .logo {
+            height: 80px;
+            width: auto;
+        }
+
+        .header-text {
+            flex-grow: 1;
+        }
+
+        .report-title {
+            color: #003366;
+            margin: 0;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .report-subtitle {
+            color: #555;
+            margin: 5px 0 0 0;
+            font-size: 14px;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+
+        .table-header {
+            background-color: #003366;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .table-header th {
+            padding: 8px 5px;
+            border: 1px solid #ddd;
+        }
+
+        .table-row {
+            border-bottom: 1px solid #ddd;
+        }
+
+        .table-row:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .table-row td {
+            padding: 6px 5px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .table-footer {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+
+        .table-footer td {
+            padding: 8px 5px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-left {
+            text-align: left;
+        }
+
+        .career-name {
+            font-weight: bold;
+            text-align: left;
+        }
+
+        .peak-year {
+            background-color: #e6f7ff;
+            font-weight: bold;
+            color: #003366;
+            position: relative;
+        }
+
+        .peak-year::after {
+            content: "↑";
+            position: absolute;
+            right: 2px;
+            top: 2px;
+            font-size: 10px;
+        }
+
+        .page-break {
+            page-break-after: always;
+        }
+
+        @@media print {
+            body {
+                padding: 0;
+                background: none;
+            }
+
+            .report-container {
+                box-shadow: none;
+                padding: 0;
+            }
+
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="report-container">
+        <div class="report-header">
+            <div class="logo-container">
+                <img class="logo" src="@logo" alt="Logo" />
+            </div>
+            <div class="header-text">
+                <h1 class="report-title">@title</h1>
+                <p class="report-subtitle">Origen: @recordOrigin | Período: @yearRange</p>
+                <p class="report-subtitle">Fecha de generación: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
+            </div>
+        </div>
+
+        <table class="report-table">
+            <thead>
+                <tr class="table-header">
+                    <th rowspan="2" class="text-left" style="width: 25%">Carrera</th>
+                    @foreach (var year in years)
+                    {
+                        <th>@year</th>
+                    }
+                    <th rowspan="2">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var education in Model.OrderByDescending(e => e.TotalEnrollments))
+                {
+                    var peakYear = education.PeakYear?.Year;
+                    <tr class="table-row">
+                        <td class="career-name">@education.Name</td>
+                        @foreach (var year in years)
+                        {
+                            var enrollment = education.YearlyEnrollments.FirstOrDefault(y => y.Year == year)?.Enrollments ?? 0;
+                            <td class="@(year == peakYear ? "peak-year" : "")">@enrollment.ToString("N0")</td>
+                        }
+                        <td>@education.TotalEnrollments.ToString("N0")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="table-footer">
+                    <td class="career-name">TOTAL GENERAL</td>
+                    @foreach (var year in years)
+                    {
+                        var yearTotal = Model.Sum(e => e.YearlyEnrollments.FirstOrDefault(y => y.Year == year)?.Enrollments ?? 0);
+                        <td>@yearTotal.ToString("N0")</td>
+                    }
+                    <td>@totalGeneral.ToString("N0")</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div style="margin-top: 20px; font-size: 11px; color: #666;">
+            <p><strong>Nota:</strong> Los años con mayor número de inscripciones por carrera están resaltados en azul con el símbolo ↑.</p>
+        </div>
+    </div>
+</body>
+</html>

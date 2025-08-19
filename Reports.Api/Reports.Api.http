@@ -1,0 +1,9 @@
+@Reports.Api_HostAddress = http://localhost:5044
+
+GET {{Reports.Api_HostAddress}}/ReportBuilder/c4381801-9381-48dd-b7d8-7311bf88d82e/show
+Accept: application/json
+
+
+GET {{Reports.Api_HostAddress}}/ReportBuilder/c4381801-9381-48dd-b7d8-7311bf88d82e/download
+Accept: application/json
+###

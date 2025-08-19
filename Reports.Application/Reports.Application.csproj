@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net9.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+
+	<ItemGroup>
+	  <EmbeddedResource Include="CRM\Layout\CRMContactReport.cshtml" />
+	  <EmbeddedResource Include="CRM\Layout\CRMDataEnrollmentReport.cshtml" />
+	  <EmbeddedResource Include="GTH\Layout\GthEmployeeReport.cshtml" />
+	  <EmbeddedResource Include="GTH\Layout\GthPersonReport.cshtml" />
+	  <EmbeddedResource Include="MGT\Layout\MgtSubjectByCareerReport.cshtml" />
+	  <EmbeddedResource Include="REST\Layout\RestRestaurantReport.cshtml" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="..\Reports.Domain\Reports.Domain.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Reference Include="BC.Reports.Core">
+	    <HintPath>..\Lib\BC.Reports.Core.dll</HintPath>
+	  </Reference>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="9.0.6" />
+	  <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.0-preview.5.25277.114" />
+	</ItemGroup>
+
+</Project>
